@@ -1,0 +1,24 @@
+{
+    "schemaVersion": 1,
+    "id": "plutonium",
+    "version": "${version}",
+    "name": "Plutonium",
+    "description": "Foundation for a unified Fabric optimization mod designed for Vulkan. Optimization modules are not implemented yet.",
+    "authors": ["Miles Krause"],
+    "contact": {
+        "sources": "https://github.com/Mills520/plutonium",
+        "issues": "https://github.com/Mills520/plutonium/issues"
+    },
+    "license": "LGPL-3.0-only",
+    "environment": "*",
+    "entrypoints": {
+        "main": ["org.mills520.plutonium.Plutonium"],
+        "client": ["org.mills520.plutonium.client.PlutoniumClient"]
+    },
+    "depends": {
+        "fabricloader": ">=0.19.5",
+        "minecraft": "26.3",
+        "java": ">=25",
+        "fabric-api": "*"
+    }
+}

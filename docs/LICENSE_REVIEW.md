@@ -1,6 +1,6 @@
 # Initial upstream license review
 
-Reviewed October 11, 2026. **Repository-level screening only: no upstream implementation code has been imported and no file-level import is approved by this document.** A license grants permission subject to its terms; public source availability alone does not grant unrestricted reuse. Licenses and exceptions can vary by revision and by file.
+Reviewed October 11, 2026. **Repository-level optimization screening only: no upstream optimization implementation has been imported and no file-level optimization import is approved by this document.** Build scaffold and wrapper provenance are separately recorded in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). A license grants permission subject to its terms; public source availability alone does not grant unrestricted reuse. Licenses and exceptions can vary by revision and by file.
 
 | Candidate | Checked license information | Initial reuse decision |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ Reviewed October 11, 2026. **Repository-level screening only: no upstream implem
 
 Sodium's license restricts products competing with the covered software, including free products. Given Plutonium's intended renderer role, treating it as a potentially competing product is our planning judgment. A different rendering backend or attribution alone does not remove the restriction. An older revision with a different license is not approved here; its exact content, notices, and provenance would need separate examination.
 
-LGPL source can be reused under its terms. Preserve covered-source licensing, copyright and change notices, provide required source/build material when distributing binaries, and include applicable LGPL/GPL texts. A single JAR does not automatically satisfy every distribution obligation. MIT-covered code retains its original notices. The proposed Plutonium license is LGPL-3.0, pending selection and precise SPDX treatment; MIT portions retain their original terms. A project license is not blanket permission to import unrelated code.
+LGPL source can be reused under its terms. Preserve covered-source licensing, copyright and change notices, provide required source/build material when distributing binaries, and include applicable LGPL/GPL texts. A single JAR does not automatically satisfy every distribution obligation. MIT-covered code retains its original notices. Original Plutonium code uses LGPL-3.0-only; future imported portions retain their applicable terms. A project license is not blanket permission to import unrelated code.
 
 ## Recorded license-file identities
 
