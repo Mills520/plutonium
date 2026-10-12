@@ -2,7 +2,7 @@
 
 A planned all-in-one Fabric optimization mod for Minecraft Java Edition, designed for Vulkan rendering.
 
-**Status: planning only. No runnable mod or performance results yet.**
+**Status: development foundation. No optimization modules or performance results yet.**
 
 Plutonium is intended to ship as one mod JAR with one configuration system and internal optimization modules. Fabric Loader and, if needed, Fabric API remain platform dependencies. The project will implement or integrate audited source changes rather than package a collection of independent optimization mods.
 
@@ -30,10 +30,17 @@ These are research areas, not implemented features. Performance improvements mus
 
 - [Project plan](docs/PROJECT_PLAN.md)
 - [Initial license review](docs/LICENSE_REVIEW.md)
+- [Startup configuration](docs/CONFIGURATION.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+## Build
+
+Install JDK 25 and run `./gradlew build` (Windows: `gradlew.bat build`). Development and source JARs are written to `build/libs/`. GitHub Actions builds pushes and pull requests and uploads those JARs as development artifacts.
+
+For local development, `./gradlew runClient` starts the client and `./gradlew runServer` starts a dedicated development server. Select Vulkan in the client's graphics settings when testing; compilation does not verify GPU behavior. Install Fabric Loader and the matching Fabric API alongside the development JAR in a normal game profile.
 
 ## License
 
-Project license selection is pending. LGPL-3.0 is the initial recommendation if we integrate compatible LGPL source. No third-party implementation code has been copied into this starter. Each proposed import must be checked at an exact upstream revision, including per-file notices and dependencies.
+Original Plutonium code is licensed under LGPL-3.0-only; see [LICENSE](LICENSE). Build scaffolding adapted from Fabric's CC0 example and Gradle's Apache-2.0 wrapper retains its separate provenance and notices in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No third-party optimization implementation has been imported. Each proposed optimization import must be checked at an exact upstream revision, including per-file notices and dependencies.
 
 This project is independent of Mojang, Microsoft, and the authors of the mods considered during planning.

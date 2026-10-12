@@ -1,6 +1,12 @@
 # Plutonium project plan
 
-Prepared October 11, 2026 (America/New_York). Implementation is planned to begin October 12, 2026.
+Prepared October 11, 2026 (America/New_York). The user authorized cloud foundation work on October 11; optimization implementation and local GPU testing are planned for October 12.
+
+## Foundation progress
+
+The foundation branch adds Java 25, Minecraft 26.3, Fabric Loader 0.19.5, Fabric API 0.162.0+26.3, Loom 1.18.4, and a checksum-verified Gradle 9.7.1 wrapper. The basic scaffold compiled successfully in GitHub Actions. Configuration behavior has 18 passing local Java 25 checks; the integrated PR workflow also builds, runs those tests, validates JAR packaging, and checks the dedicated server command-line launcher with `--help`.
+
+The command-line check does not boot a world or demonstrate gameplay stability. Client/Vulkan launch, GPU performance, baseline profiles, and optimization modules remain pending. [Startup settings](CONFIGURATION.md) record preferences without claiming to enable unimplemented optimizations.
 
 ## Product goal
 
@@ -78,9 +84,9 @@ Compare vanilla and Fabric baseline on the same backend, then Plutonium with one
 
 ## Repository setup
 
-Remote: `Mills520/plutonium`; mod ID: `plutonium`; initial branch: `main`. The repository was created as private on October 11, 2026. Select the project license before publishing implementation code or incorporating licensed upstream source.
+Remote: `Mills520/plutonium`; mod ID: `plutonium`; initial branch: `main`. The repository was created as private on October 11, 2026. Original foundation code uses LGPL-3.0-only; imported build components retain their separate terms and notices. Every proposed upstream optimization import still requires review.
 
-The initial repository content consists of the README, project plan, license screening, third-party notice status, editor settings, ignore rules, and pull request template. Implementation and build configuration begin with milestone 1. Repository creation is complete; the planning files are the initial upload to `main`.
+The initial planning content is on `main`. Cloud foundation work is on `foundation/fabric-scaffold` and proposed in pull request #1. Milestone 1 is underway; a successful build is not a completed Vulkan or world-runtime validation.
 
 ## Research sources
 
