@@ -27,7 +27,7 @@ python3 -u scripts/server_suite.py --jar build/libs/plutonium-0.1.0-dev.1.jar --
 python3 scripts/profile_summary.py build/server-suite
 ```
 
-`--accept-eula` explicitly accepts Minecraft's EULA for the isolated test worlds. Use a new output path for each run; the suite refuses to reuse an existing world directory. An optional `--cache` directory can reuse pinned runtime downloads. The runtime suite currently requires Linux because its shared runtime uses filesystem symlinks; the separate build/tests run on Windows too.
+`--accept-eula` explicitly accepts Minecraft's EULA for the isolated test worlds. Use a new output path for each run; the suite rejects any existing output directory before downloads or world startup. This prevents old logs/profiles from being included in a new run. An optional `--cache` directory can reuse downloads only after checksum verification. The Fabric launcher has a versioned filename and a pinned SHA-256 (`0b56ad54d762172e8b8748e467f584f071e4dedecd93dc336cf2c68837e790be`) verified against the official 26.3/0.19.5/1.1.2 endpoint; actual Loader identity is also checked in startup logs. Changing the runtime versions requires reviewing the launcher checksum. The runtime suite currently requires Linux because its shared runtime uses filesystem symlinks; the separate build/tests run on Windows too.
 
 Servers bind to loopback with randomly generated local RCON passwords. Evidence uploads exclude the worlds, downloaded game/runtime JARs, and password-bearing server properties. The suite does not modify a player's game profile or worlds. CI retains server evidence for 30 days; committed reports can retain the important summaries.
 

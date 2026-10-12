@@ -2,10 +2,14 @@
 """Transport checks protect the cloud harness against truncated/malformed replies."""
 
 import io
+import hashlib
+from pathlib import Path
 import struct
+import tempfile
 import unittest
+from unittest.mock import patch
 
-from server_suite import Rcon, read_exact, read_varint, varint
+from server_suite import Rcon, create_output, download, read_exact, read_varint, varint
 
 
 class FragmentedSocket:
@@ -57,6 +61,44 @@ class ServerToolsTest(unittest.TestCase):
         client.request_id = 1
         with self.assertRaises(ValueError):
             client.send(2, "x" * 1400)
+
+    def test_incorrect_cached_download_is_replaced_with_verified_content(self):
+        expected = b"correct pinned version"
+        digest = hashlib.sha256(expected).hexdigest()
+        with tempfile.TemporaryDirectory() as temporary:
+            destination = Path(temporary) / "launcher.jar"
+            destination.write_bytes(b"different loader version")
+            with patch("urllib.request.urlopen", return_value=io.BytesIO(expected)):
+                download("https://example.invalid/launcher", destination, digest)
+            self.assertEqual(expected, destination.read_bytes())
+
+    def test_verified_cached_download_needs_no_network_request(self):
+        expected = b"correct pinned version"
+        with tempfile.TemporaryDirectory() as temporary:
+            destination = Path(temporary) / "launcher.jar"
+            destination.write_bytes(expected)
+            with patch("urllib.request.urlopen") as request:
+                download("https://example.invalid/launcher", destination, hashlib.sha256(expected).hexdigest())
+            request.assert_not_called()
+
+    def test_bad_download_is_not_installed_over_an_existing_file(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            destination = Path(temporary) / "launcher.jar"
+            destination.write_bytes(b"old cache")
+            with patch("urllib.request.urlopen", return_value=io.BytesIO(b"corrupt download")):
+                with self.assertRaises(RuntimeError):
+                    download("https://example.invalid/launcher", destination, hashlib.sha256(b"correct").hexdigest())
+            self.assertEqual(b"old cache", destination.read_bytes())
+            self.assertFalse(destination.with_suffix(".jar.part").exists())
+
+    def test_existing_output_is_rejected_without_removing_old_evidence(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            evidence = directory / "previous-results.json"
+            evidence.write_text("previous evidence")
+            with self.assertRaises(ValueError):
+                create_output(directory)
+            self.assertEqual("previous evidence", evidence.read_text())
 
 
 if __name__ == "__main__":

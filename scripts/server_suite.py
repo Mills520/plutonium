@@ -23,19 +23,30 @@ LOADER = "0.19.5"
 INSTALLER = "1.1.2"
 API = "0.162.0+26.3"
 SEED = 872341991
+FABRIC_LAUNCHER = f"fabric-server-{GAME}-{LOADER}-{INSTALLER}.jar"
+FABRIC_LAUNCHER_SHA256 = "0b56ad54d762172e8b8748e467f584f071e4dedecd93dc336cf2c68837e790be"
 
 
-def download(url, destination, digest=None, algorithm="sha256"):
-    if destination.exists() and (digest is None or hashlib.new(algorithm, destination.read_bytes()).hexdigest() == digest):
+def download(url, destination, digest, algorithm="sha256"):
+    if not digest:
+        raise ValueError("A download checksum is required")
+    if destination.exists() and hashlib.new(algorithm, destination.read_bytes()).hexdigest() == digest:
         return
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = destination.with_suffix(destination.suffix + ".part")
     with urllib.request.urlopen(url, timeout=60) as source, temporary.open("wb") as target:
         shutil.copyfileobj(source, target)
-    if digest and hashlib.new(algorithm, temporary.read_bytes()).hexdigest() != digest:
+    if hashlib.new(algorithm, temporary.read_bytes()).hexdigest() != digest:
         temporary.unlink()
         raise RuntimeError("Download checksum mismatch")
     temporary.replace(destination)
+
+
+def create_output(directory):
+    try:
+        directory.mkdir(parents=True)
+    except FileExistsError as error:
+        raise ValueError("Output directory already exists; choose a fresh path to avoid mixing evidence") from error
 
 
 def prepare(cache):
@@ -49,13 +60,13 @@ def prepare(cache):
     server = json.loads(payload)["downloads"]["server"]
     download(server["url"], cache / "server.jar", server["sha1"], "sha1")
     download(f"https://meta.fabricmc.net/v2/versions/loader/{GAME}/{LOADER}/{INSTALLER}/server/jar",
-             cache / "fabric-server-launch.jar")
+             cache / FABRIC_LAUNCHER, FABRIC_LAUNCHER_SHA256)
     api_url = f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{API}/fabric-api-{API}.jar"
     with urllib.request.urlopen(api_url + ".sha256", timeout=30) as response:
         checksum = response.read().decode().strip().split()[0]
     download(api_url, cache / "fabric-api.jar", checksum)
     return {name: hashlib.sha256((cache / name).read_bytes()).hexdigest()
-            for name in ("server.jar", "fabric-server-launch.jar", "fabric-api.jar")}
+            for name in ("server.jar", FABRIC_LAUNCHER, "fabric-api.jar")}
 
 
 def read_exact(connection, length):
@@ -287,7 +298,7 @@ def run_profile(args, cache, profile, repeat, jar):
         (directory / folder).symlink_to(shared, target_is_directory=True)
     launcher = cache / "server.jar"
     if profile != "vanilla":
-        launcher = cache / "fabric-server-launch.jar"
+        launcher = cache / FABRIC_LAUNCHER
         (directory / "fabric-server-launcher.properties").write_text(f"serverJar={cache / 'server.jar'}\n")
         mods = directory / "mods"
         mods.mkdir()
@@ -297,6 +308,8 @@ def run_profile(args, cache, profile, repeat, jar):
     log = args.output / "logs" / f"{name}.log"
     result = {"profile": profile, "repeat": repeat, "seed": SEED, "target_chunks": 64}
     with Server(args.java, directory, launcher, rcon_port, password, log) as server:
+        if profile != "vanilla" and f"Loading Minecraft {GAME} with Fabric Loader {LOADER}" not in log.read_text():
+            raise RuntimeError("Observed Fabric Loader does not match the pinned runtime")
         result["startup_seconds"] = server.startup_seconds
         result["status_ping"] = status_ping(port)
         server.command("forceload add 8000 8000 8016 8016")
@@ -365,7 +378,10 @@ def main():
         parser.error("The server suite requires --accept-eula (https://www.minecraft.net/eula)")
     args.output = args.output.resolve()
     args.jar = args.jar.resolve()
-    args.output.mkdir(parents=True, exist_ok=True)
+    try:
+        create_output(args.output)
+    except ValueError as error:
+        parser.error(str(error))
     cache = args.cache.resolve() if args.cache else args.output / "runtime"
     cache.mkdir(parents=True, exist_ok=True)
     provenance = prepare(cache)
@@ -373,6 +389,7 @@ def main():
     environment = {"platform": platform.platform(), "machine": platform.machine(), "logical_cpus": os.cpu_count(),
                    "java": subprocess.check_output([args.java, "-version"], stderr=subprocess.STDOUT, text=True).strip(),
                    "git_sha": os.environ.get("GITHUB_SHA", "local"), "game": GAME, "loader": LOADER,
+                   "installer": INSTALLER,
                    "fabric_api": API, "jar_sha256": hashlib.sha256(args.jar.read_bytes()).hexdigest(),
                    "downloads_sha256": provenance, "heap": "-Xms512M -Xmx2G", "poll_interval_seconds": 0.2}
     try:
