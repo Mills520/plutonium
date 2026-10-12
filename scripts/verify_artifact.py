@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 import zipfile
+import xml.etree.ElementTree as ET
 
 
 def verify() -> None:
@@ -35,6 +36,15 @@ def verify() -> None:
             raise SystemExit("Minecraft implementation classes must not be bundled")
     print(json.dumps({"artifact": jar.name, "version": metadata["version"],
                       "sha256": hashlib.sha256(jar.read_bytes()).hexdigest()}))
+    reports = list(Path("build/test-results/test").glob("TEST-*.xml"))
+    if not reports:
+        raise SystemExit("Configuration test reports are missing")
+    suites = [ET.parse(report).getroot() for report in reports]
+    totals = {key: sum(int(suite.get(key, "0")) for suite in suites)
+              for key in ("tests", "failures", "errors", "skipped")}
+    if not totals["tests"] or totals["failures"] or totals["errors"] or totals["skipped"]:
+        raise SystemExit(f"Tests did not all pass: {totals}")
+    print(json.dumps({"configuration_test_results": totals}))
 
 
 if __name__ == "__main__":
