@@ -1,6 +1,7 @@
 name: Build
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -32,6 +33,18 @@ jobs:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
       - name: Build
         run: ./gradlew --no-daemon build
+      - name: Verify packaged mod
+        run: python3 scripts/verify_artifact.py
+      - name: Check dedicated server launcher
+        run: ./gradlew --no-daemon --no-configuration-cache runServer --args=--help
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: test-reports-${{ github.sha }}
+          path: build/reports/tests/test/
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Upload development JARs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

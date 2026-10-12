@@ -30,6 +30,7 @@ These are research areas, not implemented features. Performance improvements mus
 
 - [Project plan](docs/PROJECT_PLAN.md)
 - [Initial license review](docs/LICENSE_REVIEW.md)
+- [Startup configuration](docs/CONFIGURATION.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Build

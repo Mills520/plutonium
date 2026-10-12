@@ -7,6 +7,8 @@ import org.mills520.plutonium.Plutonium;
 public final class PlutoniumClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        Plutonium.LOGGER.info("Plutonium client initialized; Vulkan rendering validation is pending.");
+        if (Plutonium.config().logStartup()) {
+            Plutonium.LOGGER.info("Plutonium client initialized; Vulkan rendering validation is pending.");
+        }
     }
 }
