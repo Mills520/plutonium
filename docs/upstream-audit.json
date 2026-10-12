@@ -1,0 +1,42 @@
+{
+  "reviewed_on": "2026-10-11",
+  "status": "No implementation imported; file-level license screening and dependency/porting assessment",
+  "candidates": [
+    {
+      "project": "lithium",
+      "commit": "416f68de780612d989d4bd8f1e95c5b2bb31aa97",
+      "path": "common/src/main/java/net/caffeinemc/mods/lithium/mixin/alloc/entity_iteration/EntitySectionMixin.java",
+      "blob_sha": "1ff7ecc64dbb34fd8ae7c28c4313b3d3513f308d"
+    },
+    {
+      "project": "lithium",
+      "commit": "416f68de780612d989d4bd8f1e95c5b2bb31aa97",
+      "path": "common/src/main/java/net/caffeinemc/mods/lithium/mixin/collections/entity_by_type/ClassInstanceMultiMapMixin.java",
+      "blob_sha": "d10f70558094b99276d2a5a63121adbc5ee9774e"
+    },
+    {
+      "project": "ferritecore",
+      "commit": "0cef1f2add1f1329aa6e690e8e292acd625c5c6d",
+      "path": "Common/src/main/java/malte0811/ferritecore/fastmap/FastMap.java",
+      "blob_sha": "0f42103150b1f3d281b427d1aa4302e3a09384c3"
+    },
+    {
+      "project": "ferritecore",
+      "commit": "0cef1f2add1f1329aa6e690e8e292acd625c5c6d",
+      "path": "Common/src/main/java/malte0811/ferritecore/impl/FastMapStateHolderImpl.java",
+      "blob_sha": "c64643995494133100f3bcf47729b08920f0cf30"
+    },
+    {
+      "project": "c2me",
+      "commit": "9ac50bdd8f45844dbc4c7df48ac9ef1de2fefb44",
+      "path": "c2me-base/src/main/java/com/ishland/c2me/base/common/scheduler/ThreadLocalWorldGenSchedulingState.java",
+      "blob_sha": "66d3620c8262a24ed68109d080412e0741fb896c"
+    },
+    {
+      "project": "c2me",
+      "commit": "9ac50bdd8f45844dbc4c7df48ac9ef1de2fefb44",
+      "path": "c2me-base/src/main/java/com/ishland/c2me/base/common/scheduler/SchedulingManager.java",
+      "blob_sha": "1992e792b32eaa2403067c45425482c12606a7dd"
+    }
+  ]
+}

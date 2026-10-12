@@ -14,8 +14,16 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    name: Build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Check out source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -31,25 +39,66 @@ jobs:
         with:
           cache-provider: basic
           cache-read-only: ${{ github.event_name == 'pull_request' }}
-      - name: Build
+      - name: Build and run configuration tests
         run: ./gradlew --no-daemon build
       - name: Verify packaged mod
-        run: python3 scripts/verify_artifact.py
+        run: python scripts/verify_artifact.py
+      - name: Test server tool transport
+        run: python -m unittest discover -s scripts -p 'test_*.py' -v
       - name: Check dedicated server launcher
         run: ./gradlew --no-daemon --no-configuration-cache runServer --args=--help
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: test-reports-${{ github.sha }}
+          name: test-reports-${{ matrix.os }}-${{ github.sha }}
           path: build/reports/tests/test/
           if-no-files-found: ignore
           retention-days: 14
       - name: Upload development JARs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: plutonium-${{ github.sha }}
+          name: plutonium-${{ matrix.os }}-${{ github.sha }}
           path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
+
+  server-suite:
+    name: Server runtime and baselines
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Set up Java 25
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: microsoft
+          java-version: '25'
+      - name: Download tested Linux JARs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plutonium-ubuntu-24.04-${{ github.sha }}
+          path: build/libs
+      - name: Boot, benchmark, save and reload isolated servers
+        shell: bash
+        run: |
+          jar=$(find build/libs -name '*.jar' ! -name '*-sources.jar' -print -quit)
+          python3 -u scripts/server_suite.py --jar "$jar" --output build/server-suite --repeats 3 --accept-eula
+      - name: Summarize CPU and memory profiles
+        run: python3 -u scripts/profile_summary.py build/server-suite
+      - name: Upload server evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: server-evidence-${{ github.sha }}
+          path: |
+            build/server-suite/*.json
+            build/server-suite/logs/
+            build/server-suite/profiles/
+          if-no-files-found: error
+          retention-days: 30
 

@@ -6,7 +6,7 @@ Prepared October 11, 2026 (America/New_York). The user authorized cloud foundati
 
 The foundation branch adds Java 25, Minecraft 26.3, Fabric Loader 0.19.5, Fabric API 0.162.0+26.3, Loom 1.18.4, and a checksum-verified Gradle 9.7.1 wrapper. The basic scaffold compiled successfully in GitHub Actions. Configuration behavior has 18 passing local Java 25 checks; the integrated PR workflow also builds, runs those tests, validates JAR packaging, and checks the dedicated server command-line launcher with `--help`.
 
-The command-line check does not boot a world or demonstrate gameplay stability. Client/Vulkan launch, GPU performance, baseline profiles, and optimization modules remain pending. [Startup settings](CONFIGURATION.md) record preferences without claiming to enable unimplemented optimizations.
+The original command-line check does not boot a world or demonstrate gameplay stability. A subsequent cloud-validation change adds [full server startup/save/reload checks and repeated baselines](CLOUD_VALIDATION.md), Windows builds, and a [pinned file-level candidate audit](UPSTREAM_AUDIT.md). Client/Vulkan launch, GPU performance, and optimization modules remain pending. [Startup settings](CONFIGURATION.md) record preferences without claiming to enable unimplemented optimizations.
 
 ## Product goal
 
@@ -86,7 +86,7 @@ Compare vanilla and Fabric baseline on the same backend, then Plutonium with one
 
 Remote: `Mills520/plutonium`; mod ID: `plutonium`; initial branch: `main`. The repository was created as private on October 11, 2026. Original foundation code uses LGPL-3.0-only; imported build components retain their separate terms and notices. Every proposed upstream optimization import still requires review.
 
-The initial planning content is on `main`. Cloud foundation work is on `foundation/fabric-scaffold` and proposed in pull request #1. Milestone 1 is underway; a successful build is not a completed Vulkan or world-runtime validation.
+The foundation was merged into `main` in pull request #1. Further runtime validation, baseline tooling, Windows builds, and candidate audits are developed on `cloud/server-validation`. Milestone 1 remains incomplete until client/Vulkan runtime testing is recorded.
 
 ## Research sources
 

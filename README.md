@@ -31,11 +31,13 @@ These are research areas, not implemented features. Performance improvements mus
 - [Project plan](docs/PROJECT_PLAN.md)
 - [Initial license review](docs/LICENSE_REVIEW.md)
 - [Startup configuration](docs/CONFIGURATION.md)
+- [Cloud runtime checks and benchmark methodology](docs/CLOUD_VALIDATION.md)
+- [Pinned upstream candidate audit](docs/UPSTREAM_AUDIT.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Build
 
-Install JDK 25 and run `./gradlew build` (Windows: `gradlew.bat build`). Development and source JARs are written to `build/libs/`. GitHub Actions builds pushes and pull requests and uploads those JARs as development artifacts.
+Install JDK 25 and run `./gradlew build` (Windows: `gradlew.bat build`). Development and source JARs are written to `build/libs/`. GitHub Actions builds on Linux and Windows, runs configuration/transport tests, and uploads development artifacts. Its Linux runtime suite boots isolated servers and records repeated vanilla/Fabric/Plutonium baselines and JFR evidence.
 
 For local development, `./gradlew runClient` starts the client and `./gradlew runServer` starts a dedicated development server. Select Vulkan in the client's graphics settings when testing; compilation does not verify GPU behavior. Install Fabric Loader and the matching Fabric API alongside the development JAR in a normal game profile.
 
