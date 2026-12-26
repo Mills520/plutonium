@@ -3,7 +3,7 @@
     "id": "plutonium",
     "version": "${version}",
     "name": "Plutonium",
-    "description": "Foundation for a unified Fabric optimization mod designed for Vulkan. Optimization modules are not implemented yet.",
+    "description": "Reuses unchanged terrain draws and GPU uploads on the built-in Vulkan renderer. Includes optional light and terrain experiments.",
     "authors": ["Miles Krause"],
     "contact": {
         "sources": "https://github.com/Mills520/plutonium",
@@ -15,9 +15,10 @@
         "main": ["org.mills520.plutonium.Plutonium"],
         "client": ["org.mills520.plutonium.client.PlutoniumClient"]
     },
+    "mixins": [{"config": "plutonium.client.mixins.json", "environment": "client"}],
     "depends": {
-        "fabricloader": ">=0.19.5",
-        "minecraft": "26.3",
+        "fabricloader": ">=0.20.1",
+        "minecraft": "26.4.1",
         "java": ">=25",
         "fabric-api": "*"
     }

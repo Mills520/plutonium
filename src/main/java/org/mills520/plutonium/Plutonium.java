@@ -4,11 +4,13 @@ package org.mills520.plutonium;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import org.mills520.plutonium.config.ConfigStore;
+import org.mills520.plutonium.config.OptimizationArea;
 import org.mills520.plutonium.config.PlutoniumConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.util.HashSet;
 
 public final class Plutonium implements ModInitializer {
     public static final String MOD_ID = "plutonium";
@@ -31,11 +33,14 @@ public final class Plutonium implements ModInitializer {
             LOGGER.warn("Could not read or create {}; using defaults without replacing the file.", file, e);
         }
         if (config.logStartup()) {
-            LOGGER.info("Plutonium foundation initialized; no optimization modules are implemented yet.");
+            LOGGER.info("Plutonium foundation initialized.");
         }
-        if (!config.requestedAreas().isEmpty()) {
-            LOGGER.warn("Requested areas {} are not implemented in this build; no optimizations were enabled.",
-                    config.requestedAreas());
+        var pending = new HashSet<>(config.requestedAreas());
+        pending.remove(OptimizationArea.RENDERING);
+        pending.remove(OptimizationArea.TERRAIN_DRAWS);
+        if (!pending.isEmpty()) {
+            LOGGER.warn("Requested areas {} are not implemented in this build.",
+                    pending);
         }
     }
 }

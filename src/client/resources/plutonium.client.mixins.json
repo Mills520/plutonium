@@ -1,0 +1,20 @@
+{
+    "required": true,
+    "plugin": "org.mills520.plutonium.client.TerrainPlugin",
+    "package": "org.mills520.plutonium.client.mixin",
+    "compatibilityLevel": "JAVA_25",
+    "client": [
+        "LevelExtractorMixin",
+        "AllocationMixin",
+        "DrawGroupMixin",
+        "LightEngineMixin",
+        "BlockLightMixin",
+        "LightStorageMixin",
+        "SectionCompilerMixin",
+        "CompileTaskMixin",
+        "CompiledMeshMixin",
+        "RenderSectionMixin",
+        "DispatcherMixin"
+    ],
+    "injectors": {"defaultRequire": 1}
+}

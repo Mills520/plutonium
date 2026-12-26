@@ -21,6 +21,7 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
+    testImplementation sourceSets.client.output
     testImplementation platform('org.junit:junit-bom:6.1.3')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -59,5 +60,17 @@ tasks.withType(Jar).configureEach {
     }
     from('licenses') {
         into 'META-INF/licenses'
+    }
+}
+
+tasks.register('terrainBenchmarkClasspath') {
+    dependsOn 'clientClasses'
+    def runtime = sourceSets.client.runtimeClasspath
+    def output = layout.buildDirectory.file('terrain/classpath.txt')
+    inputs.files(runtime)
+    outputs.file(output)
+    doLast {
+        output.get().asFile.parentFile.mkdirs()
+        output.get().asFile.text = runtime.asPath
     }
 }

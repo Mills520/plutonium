@@ -30,6 +30,24 @@ class ConfigStoreTest {
     }
 
     @Test
+    void clientDefaultsOnlyEnableDrawReuse() throws IOException {
+        Path file = directory.resolve("client/plutonium.json");
+        var result = ConfigStore.loadClient(file);
+        assertEquals(Set.of(OptimizationArea.TERRAIN_DRAWS), result.config().requestedAreas());
+        assertFalse(result.config().experimental());
+        assertEquals(result, ConfigStore.load(file));
+    }
+
+    @Test
+    void clientPreservesExistingOptOutAndMalformedFiles() throws IOException {
+        for (String original : new String[]{"{}", "{\"modules\":{\"terrainDraws\":false}}", "invalid"}) {
+            Path file = write(original);
+            assertTrue(ConfigStore.loadClient(file).config().requestedAreas().isEmpty());
+            assertEquals(original, Files.readString(file));
+        }
+    }
+
+    @Test
     void readsPreferencesWithoutEnablingUnrequestedAreas() throws IOException {
         Path file = write("""
                 {"schemaVersion":1,"logStartup":false,"experimental":true,

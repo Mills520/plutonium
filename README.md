@@ -1,34 +1,22 @@
 # Plutonium
 
-A planned all-in-one Fabric optimization mod for Minecraft Java Edition, designed for Vulkan rendering.
+Plutonium 0.1.0 is a Fabric performance mod for Minecraft Java 26.4.1. It reuses terrain draw groups, indirect commands and instance data when the visible terrain stays the same. Camera transforms still update every frame.
 
-**Status: development foundation. No optimization modules or performance results yet.**
+**Fresh Vulkan clients enable terrain draw reuse by default.** The mod skips its rendering mixins when Sodium is installed. The optional experimental module includes block-light batching, sparse terrain compilation and adaptive rebuild scheduling.
 
-Plutonium is intended to ship as one mod JAR with one configuration system and internal optimization modules. Fabric Loader and, if needed, Fabric API remain platform dependencies. The project will implement or integrate audited source changes rather than package a collection of independent optimization mods.
+## Installation
 
-## Initial target
+Install Java 25, Fabric Loader 0.20.1 and Fabric API 0.170.1+26.4.1. Put only `plutonium-0.1.0.jar` in the profile’s mods directory, select the built-in Vulkan renderer and restart. Remove older Plutonium JARs from that profile.
 
-- Minecraft Java Edition 26.3, the current stable release identified during planning on October 11, 2026. Recheck official release metadata before the first build.
-- Fabric, Java 25, official unobfuscated game names, and the current non-remapping Loom workflow.
-- Start with Minecraft's built-in Vulkan backend through Blaze3D. A custom Vulkan backend is a later decision based on profiling.
-- Client, integrated server, and dedicated Fabric server support, with client rendering code isolated from server code.
+- Existing profiles can set `modules.terrainDraws` to `true` to enable draw reuse. Existing files are never rewritten.
+- Set `modules.rendering` to `true` to collect terrain counters.
+- Also set `experimental` to `true` to enable block-light batching and sparse terrain compilation and allow adaptive scheduling under pressure.
 
-## Planned modules
-
-| Module | Work to investigate |
-| --- | --- |
-| Rendering | Terrain mesh generation, visibility/culling, batching, buffer uploads, GPU resource lifetime, and frame pacing |
-| Networking | Packet processing allocations, buffers, compression, flush behavior, and backpressure while preserving protocol compatibility |
-| Chunks | Generation hot paths, loading/saving, bounded scheduling, and safe concurrency |
-| Memory | Compact/shared immutable data, bounded caches, allocation reduction, and leak prevention |
-| Lighting | Light propagation, update queues, and chunk boundary correctness |
-| Game logic | Entity queries, collision, pathfinding, and tick hot paths |
-
-These are research areas, not implemented features. Performance improvements must be demonstrated under repeatable workloads without unacceptable correctness regressions.
+See the [startup configuration](docs/CONFIGURATION.md) and [benchmark guide](docs/TERRAIN.md) for opt-out settings, measured effects and test limitations.
 
 ## Planning documents
 
-- [Project plan](docs/PROJECT_PLAN.md)
+- [Original foundation plan](docs/PROJECT_PLAN.md)
 - [Initial license review](docs/LICENSE_REVIEW.md)
 - [Startup configuration](docs/CONFIGURATION.md)
 - [Cloud runtime checks and benchmark methodology](docs/CLOUD_VALIDATION.md)
@@ -37,7 +25,7 @@ These are research areas, not implemented features. Performance improvements mus
 
 ## Build
 
-Install JDK 25 and run `./gradlew build` (Windows: `gradlew.bat build`). Development and source JARs are written to `build/libs/`. GitHub Actions builds on Linux and Windows, runs configuration/transport tests, and uploads development artifacts. Its Linux runtime suite boots isolated servers and records repeated vanilla/Fabric/Plutonium baselines and JFR evidence.
+Install JDK 25 and run `./gradlew build` (Windows: `gradlew.bat build`). Binary and source JARs are written to `build/libs/`. GitHub Actions builds on Linux and Windows, runs configuration/transport tests, and uploads packaged artifacts. Its Linux runtime suite boots isolated servers and records repeated vanilla/Fabric/Plutonium baselines and JFR evidence.
 
 For local development, `./gradlew runClient` starts the client and `./gradlew runServer` starts a dedicated development server. Select Vulkan in the client's graphics settings when testing; compilation does not verify GPU behavior. Install Fabric Loader and the matching Fabric API alongside the development JAR in a normal game profile.
 

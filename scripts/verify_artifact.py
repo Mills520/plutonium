@@ -10,10 +10,11 @@ import xml.etree.ElementTree as ET
 
 
 def verify() -> None:
-    jars = [p for p in Path("build/libs").glob("*.jar") if not p.name.endswith("-sources.jar")]
-    if len(jars) != 1:
-        raise SystemExit(f"Expected one development mod JAR, found {len(jars)}")
-    jar = jars[0]
+    versions = dict(line.split("=", 1) for line in Path("gradle.properties").read_text().splitlines()
+                    if "=" in line)
+    jar = Path("build/libs") / f"plutonium-{versions['version']}.jar"
+    if not jar.is_file():
+        raise SystemExit(f"Missing packaged mod {jar}")
     with zipfile.ZipFile(jar) as archive:
         if archive.testzip() is not None:
             raise SystemExit("Corrupt JAR entry")
@@ -23,6 +24,22 @@ def verify() -> None:
             raise SystemExit("Mod metadata was not expanded correctly")
         if metadata.get("environment") != "*" or "client" not in metadata.get("entrypoints", {}):
             raise SystemExit("Common and client entrypoints must both be declared")
+        if metadata["version"] != versions["version"]:
+            raise SystemExit("Packaged version disagrees with Gradle")
+        depends = metadata["depends"]
+        if depends["minecraft"] != versions["minecraft_version"] or depends["fabricloader"] != ">=" + versions["loader_version"]:
+            raise SystemExit("Game or Fabric Loader metadata disagrees with Gradle")
+        terrain = "plutonium.client.mixins.json"
+        if {"config": terrain, "environment": "client"} not in metadata.get("mixins", []):
+            raise SystemExit("Terrain hooks must be client-only")
+        mixins = json.loads(archive.read(terrain))
+        if not mixins.get("client") or mixins.get("mixins") or mixins.get("server"):
+            raise SystemExit("Expected only client terrain hooks")
+        for name in [mixins["plugin"], *(mixins["package"] + "." + hook for hook in mixins["client"])]:
+            if name.replace(".", "/") + ".class" not in names:
+                raise SystemExit(f"Missing terrain class {name}")
+        if any(name.startswith("smoke/") or name == "sample.json" for name in names):
+            raise SystemExit("Benchmark harness leaked into the distribution")
         for entrypoints in metadata["entrypoints"].values():
             for entrypoint in entrypoints:
                 class_name = entrypoint if isinstance(entrypoint, str) else entrypoint["value"]

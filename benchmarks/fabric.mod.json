@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"ppgame","version":"1.0.0","mixins":["sample.json"],"entrypoints":{"fabric-client-gametest":["smoke.WorldCheck"]}}

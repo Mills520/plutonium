@@ -3,6 +3,7 @@ package org.mills520.plutonium.config;
 
 /** Configuration preferences for planned areas, not a list of active optimizations. */
 public enum OptimizationArea {
+    TERRAIN_DRAWS("terrainDraws"),
     RENDERING("rendering"),
     NETWORKING("networking"),
     CHUNKS("chunks"),

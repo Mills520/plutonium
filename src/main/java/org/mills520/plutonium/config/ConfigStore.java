@@ -33,13 +33,21 @@ public final class ConfigStore {
     }
 
     public static LoadResult load(Path file) throws IOException {
+        return load(file, false);
+    }
+
+    public static LoadResult loadClient(Path file) throws IOException {
+        return load(file, true);
+    }
+
+    private static LoadResult load(Path file, boolean client) throws IOException {
         if (!Files.exists(file)) {
             Path parent = file.getParent();
             if (parent != null) {
                 Files.createDirectories(parent);
             }
             try {
-                Files.writeString(file, defaultJson(), StandardCharsets.UTF_8,
+                Files.writeString(file, defaultJson(client), StandardCharsets.UTF_8,
                         StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
             } catch (FileAlreadyExistsException ignored) {
                 // Another process created it: read that file without replacing it.
@@ -119,14 +127,14 @@ public final class ConfigStore {
         return value.getAsBoolean();
     }
 
-    private static String defaultJson() {
+    private static String defaultJson(boolean client) {
         JsonObject root = new JsonObject();
         root.addProperty("schemaVersion", PlutoniumConfig.SCHEMA_VERSION);
         root.addProperty("logStartup", true);
         root.addProperty("experimental", false);
         JsonObject modules = new JsonObject();
         for (OptimizationArea area : OptimizationArea.values()) {
-            modules.addProperty(area.key(), false);
+            modules.addProperty(area.key(), client && area == OptimizationArea.TERRAIN_DRAWS);
         }
         root.add("modules", modules);
         return GSON.toJson(root) + System.lineSeparator();

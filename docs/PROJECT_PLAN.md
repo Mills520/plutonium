@@ -1,4 +1,6 @@
-# Plutonium project plan
+# Original Plutonium foundation plan
+
+This historical plan describes the 26.3 scaffold. The current work targets Minecraft 26.4.1 on Fabric and focuses on [original terrain scheduling](TERRAIN.md).
 
 Prepared October 11, 2026 (America/New_York). The user authorized cloud foundation work on October 11; optimization implementation and local GPU testing are planned for October 12.
 

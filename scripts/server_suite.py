@@ -18,13 +18,13 @@ import threading
 import time
 import urllib.request
 
-GAME = "26.3"
-LOADER = "0.19.5"
+GAME = "26.4.1"
+LOADER = "0.20.1"
 INSTALLER = "1.1.2"
-API = "0.162.0+26.3"
+API = "0.170.1+26.4.1"
 SEED = 872341991
 FABRIC_LAUNCHER = f"fabric-server-{GAME}-{LOADER}-{INSTALLER}.jar"
-FABRIC_LAUNCHER_SHA256 = "0b56ad54d762172e8b8748e467f584f071e4dedecd93dc336cf2c68837e790be"
+FABRIC_LAUNCHER_SHA256 = "5365b199724555828813b4f4853d69540abbb09a9ab77df35f0c8ec0d22c8437"
 
 
 def download(url, destination, digest, algorithm="sha256"):
